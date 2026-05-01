@@ -9,7 +9,7 @@ prompt = config.prompt.format(
 )
 print(prompt)
 
-result=w_utils.call_model(config.model,prompt)
+result=w_utils.call_model(config.generation_model,prompt)
 code_v1 = utils.extract_code(result["text"])
 
 print("--------------------------------------------")
@@ -31,7 +31,7 @@ prompt_critique = config.critique_prompt.format(
 print(prompt_critique)
 
 # Pass image so the LLM can visually critique the chart, not just review the source code
-result=w_utils.call_model(config.model,prompt_critique,image)
+result=w_utils.call_model(config.reflection_model,prompt_critique,image)
 print(result["text"])
 code_v2 = utils.extract_code(result["text"])
 utils.run_code(code_v2,df)

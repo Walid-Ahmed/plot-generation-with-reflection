@@ -18,7 +18,7 @@ flowchart TD
     subgraph PHASE1 ["Phase 1 — Generate"]
         direction TB
         P1["Prompt v1\n+ instruction\n+ DataFrame schema\n+ out_path_v1"]:::prompt
-        LLM1["🤖 LLM Call 1\ngpt-4o-mini\nGenerate chart code"]:::llm
+        LLM1["🤖 LLM Call 1\ngpt-4o-mini (generation_model)\nGenerate chart code"]:::llm
         CODE1["Python Code v1\n&lt;execute_python&gt; block"]:::code
         EXEC1["exec(code, df)\nRun matplotlib code"]:::exec
         CHART1["🖼️ chart_v1.png\nFirst visualization"]:::chart
@@ -30,7 +30,7 @@ flowchart TD
         direction TB
         ENC["encode_image_b64\nchart_v1.png → base64"]:::util
         P2["Prompt v2\n+ original instruction\n+ code_v1\n+ base64 image\n+ out_path_v2"]:::prompt
-        LLM2["🤖 LLM Call 2\ngpt-4o-mini + vision\nCritique &amp; improve code"]:::llm
+        LLM2["🤖 LLM Call 2\no4-mini (reflection_model) + vision\nCritique &amp; improve code"]:::llm
         CODE2["Python Code v2\nRefined matplotlib code"]:::code
         EXEC2["exec(code, df)\nRun refined code"]:::exec
         CHART2["🖼️ chart_v2.png\nRefined visualization"]:::chart
@@ -74,7 +74,7 @@ plot_generation_with_reflection/
 ### Phase 1 — Generate
 
 1. `utils.load_coffee_sales()` reads `coffee_sales.csv` and enriches it with `year`, `month`, and `quarter` columns.
-2. A structured prompt describing the DataFrame schema and the user's instruction is sent to `gpt-4o-mini`.
+2. A structured prompt describing the DataFrame schema and the user's instruction is sent to `gpt-4o-mini` (`generation_model`).
 3. The LLM returns Python code wrapped in `<execute_python>` tags.
 4. `utils.run_code()` executes the code with `exec()`, passing the live DataFrame — matplotlib saves `chart_v1.png`.
 
@@ -82,7 +82,7 @@ plot_generation_with_reflection/
 
 5. `w_utils.encode_image_b64()` converts `chart_v1.png` to a base64 string.
 6. A critique prompt is assembled containing the original instruction, the v1 code, and the v1 image.
-7. A second multimodal call to `gpt-4o-mini` (with vision) returns JSON feedback and an improved code block.
+7. A multimodal call to `o4-mini` (`reflection_model`) with vision returns JSON feedback and an improved code block. A stronger reasoning model is used here because critique requires deeper analysis than initial generation.
 8. The refined code is executed identically, saving `chart_v2.png`.
 
 ---
@@ -120,12 +120,13 @@ Edit `config.py` to change behaviour:
 
 | Setting | Default | Description |
 |---|---|---|
-| `model` | `gpt-4o-mini` | Any OpenAI or Anthropic model name |
+| `generation_model` | `gpt-4o-mini` | Model for Phase 1 — fast, good at code generation |
+| `reflection_model` | `o4-mini` | Model for Phase 2 — stronger reasoning for visual critique |
 | `instruction` | Q1 coffee sales comparison | The natural-language chart request |
 | `out_path_v1` | `chart_v1.png` | Path for the first chart |
 | `out_path_v2` | `chart_v2.png` | Path for the refined chart |
 
-Switching to a Claude model is transparent — `w_utils.call_model()` detects `"claude"` in the model name and routes to the Anthropic client automatically.
+Using different models per phase is intentional: a fast model handles the straightforward code generation task, while a stronger reasoning model handles the more demanding critique and improvement task. Either model can be swapped for a Claude model — `w_utils.call_model()` detects `"claude"` in the model name and routes to the Anthropic client automatically.
 
 ---
 

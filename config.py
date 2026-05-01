@@ -1,7 +1,8 @@
 
 
 instruction="Create a plot comparing Q1 coffee sales in 2024 and 2025 using the data in coffee_sales.csv."
-model="gpt-4o-mini"
+generation_model="gpt-4o-mini"   # Phase 1: fast model for initial code generation
+reflection_model="o4-mini"        # Phase 2: stronger reasoning model for critique and refinement
 out_path_v1="chart_v1.png"
 out_path_v2="chart_v2.png"
 
