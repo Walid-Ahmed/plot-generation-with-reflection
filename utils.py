@@ -37,10 +37,12 @@ def load_coffee_sales(path: str | Path, verbose: bool = True) -> pd.DataFrame:
     return df
 
 def run_code(code: str, df) -> None:
+    # Only df is injected — the generated code must include its own imports
     namespace = {"df": df}
     exec(code, namespace)
 
 def extract_code(response: str) -> str:
+    # re.DOTALL makes '.' match newlines, required for multi-line code blocks
     match = re.search(r"<execute_python>(.*?)</execute_python>", response, re.DOTALL)
     if not match:
         raise ValueError("No <execute_python> block found in response")

@@ -43,6 +43,7 @@ def call_model(
             "raw":      Any,                  # original SDK response object
         }
     """
+    # Route by model name prefix — avoids needing separate config flags per provider
     is_anthropic = "claude" in model.lower() or "anthropic" in model.lower()
 
     if is_anthropic:
@@ -54,6 +55,7 @@ def _call_anthropic(model, prompt, image, max_tokens, thinking_budget, tools):
     content = []
     if image:
         media_type, b64 = image
+        # Image must come before text in the content array for Anthropic's API
         content.append({
             "type": "image",
             "source": {"type": "base64", "media_type": media_type, "data": b64},
@@ -136,6 +138,7 @@ def _call_openai(model, prompt, image, max_tokens, thinking_budget, tools):
             })
 
     return {
+        # output_text is a convenience property that joins all text output items
         "text": response.output_text or "",
         "thinking": "".join(thinking_parts),
         "tools": tool_calls,
