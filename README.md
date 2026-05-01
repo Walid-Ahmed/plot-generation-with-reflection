@@ -56,7 +56,7 @@ flowchart TD
 
 ## Project Structure
 
-```
+```text
 plot_generation_with_reflection/
 ├── main.py              # Orchestration — runs Phase 1 and Phase 2
 ├── config.py            # Model selection, prompt templates, output paths
@@ -80,10 +80,10 @@ plot_generation_with_reflection/
 
 ### Phase 2 — Reflect & Refine
 
-5. `w_utils.encode_image_b64()` converts `chart_v1.png` to a base64 string.
-6. A critique prompt is assembled containing the original instruction, the v1 code, and the v1 image.
-7. A multimodal call to `o4-mini` (`reflection_model`) with vision returns JSON feedback and an improved code block. A stronger reasoning model is used here because critique requires deeper analysis than initial generation.
-8. The refined code is executed identically, saving `chart_v2.png`.
+1. `w_utils.encode_image_b64()` converts `chart_v1.png` to a base64 string.
+2. A critique prompt is assembled containing the original instruction, the v1 code, and the v1 image.
+3. A multimodal call to `o4-mini` (`reflection_model`) with vision returns JSON feedback and an improved code block. A stronger reasoning model is used here because critique requires deeper analysis than initial generation.
+4. The refined code is executed identically, saving `chart_v2.png`.
 
 ---
 
@@ -119,7 +119,7 @@ Output charts are written to `chart_v1.png` (initial) and `chart_v2.png` (refine
 Edit `config.py` to change behaviour:
 
 | Setting | Default | Description |
-|---|---|---|
+| --- | --- | --- |
 | `generation_model` | `gpt-4o-mini` | Model for Phase 1 — fast, good at code generation |
 | `reflection_model` | `o4-mini` | Model for Phase 2 — stronger reasoning for visual critique |
 | `instruction` | Q1 coffee sales comparison | The natural-language chart request |
@@ -127,6 +127,27 @@ Edit `config.py` to change behaviour:
 | `out_path_v2` | `chart_v2.png` | Path for the refined chart |
 
 Using different models per phase is intentional: a fast model handles the straightforward code generation task, while a stronger reasoning model handles the more demanding critique and improvement task. Either model can be swapped for a Claude model — `w_utils.call_model()` detects `"claude"` in the model name and routes to the Anthropic client automatically.
+
+---
+
+## Example Output
+
+The pipeline was run on the included `coffee_sales.csv` with the instruction:
+> *"Create a plot comparing Q1 coffee sales in 2024 and 2025 using the data in coffee_sales.csv."*
+
+### Chart V1 — Initial generation (`gpt-4o-mini`)
+
+![Chart V1](chart_v1.png)
+
+### Reflection feedback (`o4-mini`)
+
+> *"The original chart relies on pandas' default styling, leading to undifferentiated bar colors, no value labels, and crowded x-labels. The improved version uses explicit Matplotlib grouped bars with distinct colors, fixed ordering, gridlines, value annotations, and an adjusted layout for better readability."*
+
+### Chart V2 — After reflection (`o4-mini`)
+
+![Chart V2](chart_v2.png)
+
+The refined chart adds distinct colors per year, value annotations on each bar, a y-axis grid, and a sorted consistent coffee ordering — all improvements identified autonomously by the reflection step.
 
 ---
 

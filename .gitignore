@@ -1,6 +1,9 @@
 .env
 __pycache__/
 *.pyc
-*.png
 .claude/
 M2_UGL_1.py
+# track chart_v1.png and chart_v2.png (excluded via explicit allow below)
+*.png
+!chart_v1.png
+!chart_v2.png
